@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Feliz Mesversário 💗</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffd1dc, #ffe6eb);
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Título */
+h1 {
+    margin-bottom: 40px;
+    color: #d6336c;
+    font-size: 2.2rem;
+    text-align: center;
+}
+
+/* Área do jogo */
+.container {
+    display: grid;
+    grid-template-columns: repeat(4, 150px);
+    gap: 40px;
+}
+
+/* Card */
+.card {
+    width: 150px;
+    height: 140px;
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+}
+
+.card.virada {
+    transform: rotateY(180deg);
+}
+
+/* Coração */
+.card::before,
+.card::after {
+    content: "";
+    position: absolute;
+    width: 75px;
+    height: 110px;
+    background: #ff5c8a;
+    border-radius: 75px 75px 0 0;
+    top: 10px;
+}
+
+.card::before {
+    left: 75px;
+    transform: rotate(-45deg);
+    transform-origin: 0 100%;
+}
+
+.card::after {
+    left: 0;
+    transform: rotate(45deg);
+    transform-origin: 100% 100%;
+}
+
+/* Faces */
+.face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+}
+
+/* Frente */
+.frente {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: white;
+    z-index: 2;
+}
+
+/* Verso (imagem) */
+.verso {
+    transform: rotateY(180deg);
+    background-size: cover;
+    background-position: center;
+    z-index: 3;
+    clip-path: path("M75 135 C75 135 0 80 0 45 C0 20 20 0 45 0 C65 0 75 20 75 20 C75 20 85 0 105 0 C130 0 150 20 150 45 C150 80 75 135 75 135 Z");
+}
+</style>
+</head>
+
+<body>
+
+<h1>Feliz mesversário atrasado 💖</h1>
+
+<div class="container" id="jogo"></div>
+
+<script>
+const imagensBase = [
+    'img/img1.jpeg',
+    'img/img2.jpeg',
+    'img/img3.jpeg',
+    'img/img4.jpeg',
+    'img/img5.jpeg',
+    'img/img6.jpeg',
+    'img/img7.jpeg',
+    'img/img8.jpeg'
+];
+
+const jogo = document.getElementById('jogo');
+
+let primeira = null;
+let segunda = null;
+let bloqueio = false;
+let pares = 0;
+let ultimaOrdem = [];
+
+/* Embaralhar */
+function embaralhar(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+/* Garante ordem diferente do jogo anterior */
+function ordemDiferente(nova, antiga) {
+    return nova.every((img, i) => img !== antiga[i]);
+}
+
+/* Criar jogo */
+function criarJogo() {
+    jogo.innerHTML = '';
+    primeira = null;
+    segunda = null;
+    bloqueio = false;
+    pares = 0;
+
+    let novaOrdem;
+    do {
+        novaOrdem = embaralhar([...imagensBase, ...imagensBase]);
+    } while (ultimaOrdem.length && !ordemDiferente(novaOrdem, ultimaOrdem));
+
+    ultimaOrdem = [...novaOrdem];
+
+    novaOrdem.forEach(img => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.img = img;
+
+        const frente = document.createElement('div');
+        frente.classList.add('face', 'frente');
+        frente.innerText = '💗';
+
+        const verso = document.createElement('div');
+        verso.classList.add('face', 'verso');
+        verso.style.backgroundImage = `url(${img})`;
+
+        card.appendChild(frente);
+        card.appendChild(verso);
+
+        card.addEventListener('click', () => virar(card));
+
+        jogo.appendChild(card);
+    });
+}
+
+/* Virar carta */
+function virar(card) {
+    if (bloqueio || card.classList.contains('virada')) return;
+
+    card.classList.add('virada');
+
+    if (!primeira) {
+        primeira = card;
+    } else {
+        segunda = card;
+        bloqueio = true;
+        checar();
+    }
+}
+
+/* Checar par */
+function checar() {
+    if (primeira.dataset.img === segunda.dataset.img) {
+        pares++;
+        resetar();
+
+        if (pares === 8) {
+            setTimeout(() => {
+                alert('💖 3 meses e muitos momentos bons com você.');
+                criarJogo();
+            }, 1200);
+        }
+    } else {
+        setTimeout(() => {
+            primeira.classList.remove('virada');
+            segunda.classList.remove('virada');
+            resetar();
+        }, 1000);
+    }
+}
+
+function resetar() {
+    primeira = null;
+    segunda = null;
+    bloqueio = false;
+}
+
+criarJogo();
+</script>
+
+</body>
+</html>
